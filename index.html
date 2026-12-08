@@ -443,6 +443,16 @@ svg{width:1em;height:1em;fill:currentColor;flex:none}
 .menu a{display:block;padding:12px 18px;text-decoration:none;font-weight:600;border-bottom:1px solid var(--ln)}
 
 .hero img{width:100%;display:block}
+.hs{position:relative}
+.hs-t{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hs-t::-webkit-scrollbar{display:none}
+.hs-t img{flex:0 0 100%;scroll-snap-align:center}
+.hs-a{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:#fffe;color:#0d3b8c;font-size:1.8rem;font-weight:900;line-height:1;display:grid;place-items:center;padding:0 0 4px;cursor:pointer;box-shadow:0 2px 8px #0004;z-index:2}
+.hs-a:hover{background:#fff}
+.hs-a.l{left:8px}.hs-a.r{right:8px}
+.hs-d{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;z-index:2}
+.hs-d i{width:8px;height:8px;border-radius:50%;background:#fff9;box-shadow:0 1px 3px #0005;transition:.2s;cursor:pointer}
+.hs-d i.on{background:#fff;width:22px;border-radius:4px}
 .ph{background:linear-gradient(150deg,var(--pd),var(--p) 60%,#4d9bf0);color:#fff;padding:44px 22px 40px;text-align:center}
 .ph h1{font-size:clamp(1.8rem,7.5vw,2.8rem);line-height:1.15;font-weight:700;max-width:15ch;margin:0 auto 12px}
 .ph p{opacity:.92;max-width:34ch;margin:0 auto 20px}
@@ -514,6 +524,21 @@ input,select{width:100%;padding:11px;border:1.5px solid var(--ln);border-radius:
 .popup-close:hover{background:#c5293a}
 .popup-img{width:100%;display:block;cursor:pointer}
 .popup-img:hover{opacity:.95}
+.popup-box{max-height:92vh;overflow-y:auto}
+.pslider{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:8px;background:#0d3b8c;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.pslider::-webkit-scrollbar{display:none}
+.pslider img{flex:0 0 100%;width:100%;height:300px;object-fit:contain;scroll-snap-align:center;display:block}
+ .pwrap{position:relative}
+.parr{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:#fffe;color:#0d3b8c;font-size:1.5rem;font-weight:900;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px #0005;z-index:2;padding:0 0 3px}
+.parr:hover{background:#fff}
+.parr.l{left:6px}.parr.r{right:6px}
+.popup-close{top:4px!important;right:4px!important;width:28px!important;height:28px!important;font-size:1.2rem!important;background:rgba(0,0,0,.25)!important;box-shadow:none!important;color:#fff!important;backdrop-filter:blur(2px)}
+.popup-close:hover{background:rgba(0,0,0,.45)!important}
+.popup-box{scrollbar-width:none;-ms-overflow-style:none}
+.popup-box::-webkit-scrollbar{display:none;width:0;height:0}
+.pdots{display:flex;justify-content:center;gap:5px;margin-top:6px}
+.pdots i{width:7px;height:7px;border-radius:50%;background:#bcd0ee;transition:.2s}
+.pdots i.on{background:#0d3b8c;width:18px;border-radius:4px}
 .popup iframe{width:100%;height:600px;border:0;border-radius:12px;display:block}
 
 dialog{border:0;border-radius:18px 18px 0 0;padding:0;width:100%;max-width:560px;margin:auto auto 0;max-height:80vh;overflow:auto}
@@ -726,6 +751,11 @@ const CONFIG = {
   logo: "",                                          // contoh: "assets/logo.png"
   foto: "assets/foto-sales/jeje-nr.jpg",             // foto profil sales (persegi)
   banner: "assets/banner/banner-fronx-sgx.jpg",      // banner/poster utama
+  banners: [                                         // slide banner utama (geser otomatis)
+    "assets/banner/banner-fronx-sgx.jpg",
+    "assets/banner/banner-xl7-alpha.jpg",
+    "assets/banner/banner-carry.jpg"
+  ],
   popup: "amazing-deals",                            // atau path: "assets/promo/promo-1.jpg"
   popupDelay: 3,              // detik sebelum popup muncul (0 = langsung)
   headline: "Suzuki Trada Ngagel - Promo Harga & Diskon Terbaik Jaminan Harga Termurah",
@@ -809,7 +839,7 @@ $("alT").textContent=C.alamat;$("alD").textContent=C.alamat;$("alL").textContent
 $("dlr").textContent="Dealer "+C.dealer;$("nm").textContent=C.nama;$("sp").textContent=C.sapaan;
 $("logo").innerHTML=C.logo?`<img src="${esc(C.logo)}" alt="Logo ${esc(C.dealer)} - Sales Mobil Suzuki Surabaya" width="120" height="34">`:esc(C.dealer.toUpperCase());
 const initial=C.nama.trim().charAt(0).toUpperCase();
-function foto(el){el.textContent=initial;if(C.foto){const i=new Image();i.alt=C.nama+" - Sales Mobil Suzuki Surabaya";i.src=C.foto;i.width=200;i.height=200;i.onload=()=>{el.textContent="";el.appendChild(i)}}}
+function foto(el){el.textContent=initial;if(C.foto){const i=new Image();i.alt=C.nama+" - Sales Mobil Suzuki Surabaya";i.width=200;i.height=200;i.onload=()=>{el.textContent="";el.appendChild(i)};let t=0;i.onerror=()=>{if(!t++)i.src="https://suzukisurabaya.github.io/JEJESUZUKI/assets/foto-sales/jeje-nr.jpg"};i.src=C.foto}}
 foto($("ava"));foto($("me"));
 $("tel1").href=$("tel2").href="tel:"+C.telp;
 document.querySelectorAll("[data-wa]").forEach(a=>a.href=wl(a.dataset.wa));
@@ -818,7 +848,21 @@ $("mn").onclick=()=>{$("mn").classList.remove("on")};
 $("map").src="https://www.google.com/maps?q="+encodeURIComponent("Suzuki Trada Ngagel Surabaya "+C.alamat)+"&output=embed";
 
 /* Hero & running text */
-$("hero").innerHTML=C.banner?`<img src="${esc(C.banner)}" alt="Promo mobil Suzuki Surabaya - Suzuki Trada Ngagel" fetchpriority="high" decoding="async">`:
+const BN=(C.banners&&C.banners.length?C.banners:(C.banner?[C.banner]:[]));
+if(BN.length>1){
+  $("hero").innerHTML=`<div class="hs"><button type="button" class="hs-a l" id="hsP" aria-label="Sebelumnya">&#8249;</button><button type="button" class="hs-a r" id="hsN" aria-label="Berikutnya">&#8250;</button><div class="hs-t" id="hsT">${BN.map((b,i)=>`<img src="${esc(b)}" alt="Promo mobil Suzuki Surabaya - Suzuki Trada Ngagel (${i+1})" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async">`).join("")}</div><div class="hs-d" id="hsD">${BN.map((b,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div></div>`;
+  (function(){
+    const t=$("hsT"),ds=[...document.querySelectorAll("#hsD i")];let ix=0,tm;
+    const go=i=>{ix=(i+ds.length)%ds.length;t.scrollTo({left:t.clientWidth*ix})};
+    t.addEventListener("scroll",()=>{const n=Math.round(t.scrollLeft/t.clientWidth);ds.forEach((d,k)=>d.classList.toggle("on",k===n));ix=n});
+    const play=()=>{clearInterval(tm);tm=setInterval(()=>go(ix+1),4000)};
+    $("hsP").onclick=()=>{go(ix-1);play()};$("hsN").onclick=()=>{go(ix+1);play()};
+    ds.forEach((d,k)=>d.onclick=()=>{go(k);play()});
+    t.addEventListener("touchstart",()=>clearInterval(tm),{passive:true});t.addEventListener("touchend",play,{passive:true});
+    play();
+  })();
+}else
+$("hero").innerHTML=BN.length?`<img src="${esc(BN[0])}" alt="Promo mobil Suzuki Surabaya - Suzuki Trada Ngagel" fetchpriority="high" decoding="async">`:
  `<div class="ph"><h1>${esc(C.headline)}</h1><p>Harga, promo, dan kredit dijelaskan jelas lewat WhatsApp.</p><a class="btn b-w" href="${wl("Halo, saya mau tanya mobil Suzuki.")}">Chat WhatsApp</a></div>`;
 $("mq").textContent=C.running+" • "+C.running+" • ";
 
@@ -882,6 +926,15 @@ $("hg").oninput=e=>{const d=e.target.value.replace(/\D/g,"");e.target.value=d?(+
 tipe();
 
 /* Pop-up promo */
+const POPUP_FOTO=[
+  {src:"assets/mobil/fronx-showroom.jpg",alt:"Suzuki FRONX DP 40 juta"},
+  {src:"assets/promo/promo-1.jpg",alt:"Suzuki XL7 Alpha Kuro DP 25 juta"},
+  {src:"assets/promo/promo-2.jpg",alt:"Suzuki Ertiga DP 20 juta"},
+  {src:"assets/promo/promo-3.jpg",alt:"Suzuki New Carry DP 10 juta"},
+  {src:"assets/promo/promo-4.jpg",alt:"Suzuki Carry Pick Up"},
+  {src:"assets/banner/banner-fronx-sgx.jpg",alt:"Suzuki FRONX SGX"},
+  {src:"assets/banner/banner-xl7-alpha.jpg",alt:"Suzuki XL7 Alpha"}
+];
 if(C.popup){
   const pop=$("popup"),close=$("popupClose");
   
@@ -891,7 +944,7 @@ if(C.popup){
     box.style.maxWidth = '420px';
     box.innerHTML = `
       <button class="popup-close" id="popupClose" aria-label="Tutup">&times;</button>
-      <div style="background:linear-gradient(145deg,#0d3b8c 0%,#1565c0 45%,#42a5f5 100%);padding:25px 15px;color:#fff;font-family:sans-serif;text-align:center;cursor:pointer" onclick="window.open(wl('Halo, saya tertarik dengan promo Amazing Deals!'),'_blank')">
+      <div style="background:linear-gradient(145deg,#0d3b8c 0%,#1565c0 45%,#42a5f5 100%);padding:38px 15px 25px;color:#fff;font-family:sans-serif;text-align:center;cursor:pointer" onclick="window.open(wl('Halo, saya tertarik dengan promo Amazing Deals!'),'_blank')">
         <div style="display:flex;justify-content:space-between;margin-bottom:15px">
           <div style="background:#fff;padding:5px 12px;border-radius:8px;font-weight:900;color:#1565c0;font-size:1.2rem">WMG</div>
           <div style="background:#fff;padding:5px 15px;border-radius:8px;font-weight:900;color:#e31e24;font-size:1rem">SUZUKI</div>
@@ -914,14 +967,14 @@ if(C.popup){
         </div>
         <div style="background:#fff;border-radius:12px;padding:10px;margin-bottom:15px">
           <p style="font-size:.7rem;font-weight:700;margin-bottom:5px;color:#0d3b8c">PILIHAN MOBIL TERBAIK</p>
-          <div style="display:flex;gap:5px">
-            <img src="https://vivisuzuki.com/wp-content/uploads/2023/02/Salinan-dari-Salinan-dari-Salinan-dari-Book-Now-10.png" style="width:33%;height:40px;object-fit:contain" loading="lazy" alt="Ertiga">
-            <img src="https://vivisuzuki.com/wp-content/uploads/2019/03/Desain-tanpa-judul-1.png" style="width:33%;height:40px;object-fit:contain" loading="lazy" alt="XL7">
-            <img src="https://vivisuzuki.com/wp-content/uploads/2023/08/Salinan-dari-Salinan-dari-Salinan-dari-Salinan-dari-Book-Now.png" style="width:33%;height:40px;object-fit:contain" loading="lazy" alt="Fronx">
-          </div>
+          <div class="pwrap"><button type="button" class="parr l" id="pprev" aria-label="Sebelumnya">&#8249;</button><button type="button" class="parr r" id="pnext" aria-label="Berikutnya">&#8250;</button><div class="pslider" id="pslider">
+            ${POPUP_FOTO.map(f=>`<img src="${f.src}" alt="${f.alt}" loading="lazy" decoding="async">`).join("")}
+          </div></div>
+          <div class="pdots" id="pdots">${POPUP_FOTO.map((f,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>
+        
         </div>
         <div style="background:rgba(13,59,140,.95);border:2px solid #fff;border-radius:15px;padding:10px;display:flex;align-items:center;gap:10px;text-align:left;color:#fff">
-          <div style="width:45px;height:45px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#1565c0;font-weight:900;font-size:1.2rem;flex-shrink:0;overflow:hidden"><img src="${C.foto}" style="width:100%;height:100%;object-fit:cover" alt="${C.nama}"></div>
+          <div style="width:45px;height:45px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#1565c0;font-weight:900;font-size:1.2rem;flex-shrink:0;overflow:hidden"><img src="${C.foto}" style="width:100%;height:100%;object-fit:cover" alt="${C.nama}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://suzukisurabaya.github.io/JEJESUZUKI/assets/foto-sales/jeje-nr.jpg'}else{this.style.display='none';this.parentNode.textContent='J'}"></div>
           <div>
             <b style="background:#42a5f5;color:#fff;padding:2px 8px;border-radius:10px;font-size:.8rem;display:inline-block;margin-bottom:2px">${C.nama}</b>
             <div style="font-size:.7rem;font-weight:600">📞 ${C.telp}</div>
@@ -930,9 +983,21 @@ if(C.popup){
         <div style="background:#fff;color:#1565c0;margin-top:10px;padding:8px;border-radius:10px;font-weight:900;font-size:.9rem">BELI SUZUKI INGAT JEJE NR TRADA!</div>
       </div>
     `;
+    // Slider foto: dots + auto-geser
+    const sl=document.getElementById('pslider'),dots=[...document.querySelectorAll('#pdots i')];
+    let idx=0,timer;
+    const go=i=>{idx=(i+dots.length)%dots.length;sl.scrollTo({left:sl.clientWidth*idx})};
+    sl.addEventListener('scroll',()=>{const n=Math.round(sl.scrollLeft/sl.clientWidth);dots.forEach((d,k)=>d.classList.toggle('on',k===n));idx=n});
+    const play=()=>{clearInterval(timer);timer=setInterval(()=>go(idx+1),3000)};
+    sl.addEventListener('touchstart',()=>clearInterval(timer),{passive:true});
+    sl.addEventListener('touchend',play,{passive:true});
+    const stop=e=>e.stopPropagation();
+    document.getElementById('pprev').onclick=e=>{stop(e);go(idx-1);play()};
+    document.getElementById('pnext').onclick=e=>{stop(e);go(idx+1);play()};
+    play();
     // Re-bind close button after innerHTML change
     document.getElementById('popupClose').onclick = () => {
-      pop.classList.remove("show");
+      pop.classList.remove("show");clearInterval(timer);
       sessionStorage.setItem("popupClosed", "1");
     };
   } else {
