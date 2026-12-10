@@ -1030,36 +1030,118 @@ if(C.popup){
 
 <!-- ============================================================
      NOTIFIKASI TELEGRAM + LOG KUNJUNGAN (via Google Apps Script)
+     Versi 2: info lebih detail + tracking klik WhatsApp
      ============================================================ -->
 <script>
 (function () {
   var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxiUp3v3ktNqSn5ZKfwslROtgjxRCLKBEltGBJ0wm4q4j95bsh7lbSnsYC5CUBWM7V7/exec';
   if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('PASTE_') === 0) return;
 
-  // Notif maksimal 1x per sesi browser (biar tidak spam)
+  function waktuSekarang() {
+    return new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
+  }
+
+  function kirimPing(params) {
+    try {
+      new Image().src = APPS_SCRIPT_URL + '?' + new URLSearchParams(params).toString();
+    } catch (e) {}
+  }
+
+  function deteksiBrowser() {
+    var ua = navigator.userAgent;
+    var browser = 'Lainnya';
+    if (/Edg\//.test(ua)) browser = 'Edge';
+    else if (/OPR\/|Opera/.test(ua)) browser = 'Opera';
+    else if (/SamsungBrowser/.test(ua)) browser = 'Samsung Internet';
+    else if (/Chrome\//.test(ua)) browser = 'Chrome';
+    else if (/Firefox\//.test(ua)) browser = 'Firefox';
+    else if (/Safari\//.test(ua)) browser = 'Safari';
+
+    var os = 'Lainnya';
+    if (/Android/.test(ua)) os = 'Android';
+    else if (/iPhone|iPad|iPod/.test(ua)) os = 'iOS';
+    else if (/Windows/.test(ua)) os = 'Windows';
+    else if (/Mac OS X/.test(ua)) os = 'macOS';
+    else if (/Linux/.test(ua)) os = 'Linux';
+
+    return browser + ' / ' + os;
+  }
+
+  // ---- Tracking klik WhatsApp / Telegram ----
+  function lacakKlik(href) {
+    if (!href) return;
+    if (/wa\.me|api\.whatsapp\.com|whatsapp\.com\/send|t\.me\//i.test(String(href))) {
+      kirimPing({
+        type: 'wa',
+        time: waktuSekarang(),
+        page: location.pathname + location.search
+      });
+    }
+  }
+
+  document.addEventListener('click', function (ev) {
+    var el = ev.target;
+    while (el && el.tagName !== 'A') el = el.parentElement;
+    if (el) lacakKlik(el.href);
+  }, true);
+
+  var bukaAsli = window.open;
+  window.open = function (url) {
+    lacakKlik(url);
+    return bukaAsli.apply(window, arguments);
+  };
+
+  // ---- Ping kunjungan (maks 1x per sesi) ----
   if (sessionStorage.getItem('tg_notified')) return;
   sessionStorage.setItem('tg_notified', '1');
 
-  var device = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'HP/Tablet' : 'Desktop';
+  var kunjunganKe = 1;
+  try {
+    kunjunganKe = parseInt(localStorage.getItem('tg_visit_count') || '0', 10) + 1;
+    localStorage.setItem('tg_visit_count', String(kunjunganKe));
+  } catch (e) {}
 
-  var params = new URLSearchParams({
-    time: new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }),
+  var utm = '';
+  try {
+    var q = new URLSearchParams(location.search);
+    var bagian = [];
+    if (q.get('utm_source')) bagian.push(q.get('utm_source'));
+    if (q.get('utm_medium')) bagian.push(q.get('utm_medium'));
+    if (q.get('utm_campaign')) bagian.push(q.get('utm_campaign'));
+    utm = bagian.join(' / ');
+  } catch (e) {}
+
+  var info = {
+    type: 'visit',
+    time: waktuSekarang(),
     page: location.pathname + location.search,
-    device: device,
+    device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'HP/Tablet' : 'Desktop',
+    browser: deteksiBrowser(),
     ref: document.referrer || 'langsung',
-    city: ''
-  });
+    visit: kunjunganKe,
+    utm: utm,
+    city: '-'
+  };
 
-  // Ambil perkiraan kota pengunjung (opsional)
+  // ---- Lokasi: ipapi.co, fallback ipwho.is ----
   fetch('https://ipapi.co/json/')
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      params.set('city', (d.city || '-') + ', ' + (d.country_name || '-'));
+      if (!d || (!d.city && !d.country_name)) throw new Error('kosong');
+      return (d.city || d.region || '-') + ', ' + (d.country_name || '-');
     })
-    .catch(function () {})
-    .finally(function () {
-      // Kirim ping ke Google Apps Script (request gambar, aman lintas domain)
-      new Image().src = APPS_SCRIPT_URL + '?' + params.toString();
+    .catch(function () {
+      return fetch('https://ipwho.is/')
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || d.success === false) return '-';
+          return (d.city || d.region || '-') + ', ' + (d.country || '-');
+        })
+        .catch(function () { return '-'; });
+    })
+    .then(function (lokasi) {
+      info.city = lokasi || '-';
+      kirimPing(info);
     });
 })();
 </script>
