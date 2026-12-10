@@ -1027,5 +1027,41 @@ if(C.popup){
   }
 }
 </script>
+
+<!-- ============================================================
+     NOTIFIKASI TELEGRAM + LOG KUNJUNGAN (via Google Apps Script)
+     ============================================================ -->
+<script>
+(function () {
+  var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxiUp3v3ktNqSn5ZKfwslROtgjxRCLKBEltGBJ0wm4q4j95bsh7lbSnsYC5CUBWM7V7/exec';
+  if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('PASTE_') === 0) return;
+
+  // Notif maksimal 1x per sesi browser (biar tidak spam)
+  if (sessionStorage.getItem('tg_notified')) return;
+  sessionStorage.setItem('tg_notified', '1');
+
+  var device = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'HP/Tablet' : 'Desktop';
+
+  var params = new URLSearchParams({
+    time: new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }),
+    page: location.pathname + location.search,
+    device: device,
+    ref: document.referrer || 'langsung',
+    city: ''
+  });
+
+  // Ambil perkiraan kota pengunjung (opsional)
+  fetch('https://ipapi.co/json/')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      params.set('city', (d.city || '-') + ', ' + (d.country_name || '-'));
+    })
+    .catch(function () {})
+    .finally(function () {
+      // Kirim ping ke Google Apps Script (request gambar, aman lintas domain)
+      new Image().src = APPS_SCRIPT_URL + '?' + params.toString();
+    });
+})();
+</script>
 </body>
 </html>
